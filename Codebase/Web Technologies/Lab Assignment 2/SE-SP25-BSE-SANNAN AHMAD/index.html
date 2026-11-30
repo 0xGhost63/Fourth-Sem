@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD</title>
+</head>
+<body style="background-color: black; color: white;">
+
+    <p style="display: flex; flex-direction: column;text-align: center;"><i>Author : Sannan Ahmad <br> Reg # SP25-BSE-118 <br></i></p>
+    <br>
+
+<div id="input" style="display: inline-block; vertical-align: top; margin-right: 50px;">        <form action="">
+
+        <label for="name">Name : </label>
+        <input id="name" type="text" placeholder="Enter Your Name Please"  required>
+        <br><br>
+
+        <label> Gender :      </label>
+        <input type="radio" name="gender" id="male" value = "Male" checked>
+        <label for="male">Male</label>
+        <input type="radio" name="gender" id="female" value="Female">
+        <label for="female">Female</label>
+        <br><br>
+
+        <label for="age">Age : </label>
+        <input type="number" id="age" min="0" required>
+        <br><br>
+
+
+        <label for="city">City : </label>
+        <select name="city" id="city">
+            <option value="Faisalabad">Faisalabad</option>
+            <option value="Karachi">Karachi</option>
+            <option value="Lahore">Lahore</option>
+        </select>
+
+        <br><br>
+
+        <button type="button" id="resetbtn" style="background-color: red;">Reset</button>
+        <button type="button" id="addbtn" style="background-color: green;">Add</button>
+        <button type="button" id="updatebtn" style="background-color: yellow;" disabled>Update</button>
+        
+
+     </form>
+    
+
+    </div>
+    
+    <div id="table" style="display: inline-block; vertical-align: top;">        <h1>Resulting Table :</h1>
+        <table id="persons">
+            <thead style="background-color: gray;">
+                <tr>
+                    <th>Name    </th>
+                    <th>Gender  </th>
+                    <th>Age     </th>
+                    <th>City    </th>
+                    <th>Action  </th>
+                </tr>
+            </thead>
+            <tbody id="personsBody">
+
+            </tbody>
+        </table>
+    </div>
+    <script src="script.js"></script>
+
+</body>
+</html>

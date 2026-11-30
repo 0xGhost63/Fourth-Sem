@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignment 2</title>
+</head>
+<body>
+    <br>
+    <p id="newUpdate"><i></i></p>
+
+    <div id="input">
+        <form action="">
+
+            <label for="name">Name : </label>
+            <input id="name" type="text" placeholder="Enter Your Name Please" required>
+            <br><br>
+
+            <label>Gender : </label>
+            <input type="radio" name="gender" id="male" value="Male" checked>
+            <label for="male">Male</label>
+            <input type="radio" name="gender" id="female" value="Female">
+            <label for="female">Female</label>
+            <br><br>
+
+            <label for="age">Age : </label>
+            <input type="number" id="age" min="0" required>
+            <br><br>
+
+            <label for="city">City : </label>
+            <select name="city" id="city">
+                <option value="Lahore">Lahore</option>
+                <option value="Karachi">Karachi</option>
+                <option value="Islamabad">Islamabad</option>
+            </select>
+
+            <br><br>
+
+            <button type="button" id="resetbtn">Reset</button>
+            <button type="button" id="addbtn">Add</button>
+            <button type="button" id="updatebtn" disabled>Update</button>
+
+        </form>
+    </div>
+
+    <div id="table">
+        <h2 style="color:rgb(5, 8, 144);">Persons :</h2>
+
+        <table id="persons" border="1" cellpadding="10">
+            <thead style="background-color: #315b68; color: white;">
+                <tr>
+                    <th>Name</th>
+                    <th>Gender</th>
+                    <th>Age</th>
+                    <th>City</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="personsBody">
+
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+
+    var editingrow = null;
+
+    var nameinput = document.getElementById("name");
+    var male = document.getElementById("male");
+    var female = document.getElementById("female");
+    var ageinput = document.getElementById("age");
+    var city = document.getElementById("city");
+    var resetbtn = document.getElementById("resetbtn");
+    var addbtn = document.getElementById("addbtn");
+    var updatebtn = document.getElementById("updatebtn");
+    var tbody = document.getElementById("personsBody");
+    var newUpdate = document.getElementById("newUpdate");
+
+    function getgender() {
+        if (male.checked) {
+            return "Male";
+        }
+        return "Female";
+    }
+
+    function resetform() {
+        nameinput.value = "";
+        male.checked = true;
+        ageinput.value = "";
+        city.value = "Lahore";
+        addbtn.disabled = false;
+        updatebtn.disabled = true;
+        editingrow = null;
+    }
+
+    function checkinput() {
+        if (nameinput.value == "" || ageinput.value == "") {
+            newUpdate.innerHTML = "<i>Please fill all the fields!</i>";
+            return false;
+        }
+        return true;
+    }
+
+    function addperson() {
+        if (checkinput() == false) {
+            return;
+        }
+
+        var row = tbody.insertRow();
+        row.insertCell(0).innerText = nameinput.value;
+        row.insertCell(1).innerText = getgender();
+        row.insertCell(2).innerText = ageinput.value;
+        row.insertCell(3).innerText = city.value;
+        row.insertCell(4).innerHTML = '<a href="#" onclick="editperson(this)">Update</a> / <a href="#" onclick="removeperson(this)">Remove</a>';
+
+        newUpdate.innerHTML = `<i>Added ${nameinput.value} successfully!</i>`;
+        resetform();
+    }
+
+    function editperson(link) {
+        editingrow = link.parentNode.parentNode;
+
+        nameinput.value = editingrow.cells[0].innerText;
+
+        if (editingrow.cells[1].innerText == "Male") {
+            male.checked = true;
+        } else {
+            female.checked = true;
+        }
+
+        ageinput.value = editingrow.cells[2].innerText;
+        city.value = editingrow.cells[3].innerText;
+
+        addbtn.disabled = true;
+        updatebtn.disabled = false;
+
+        return false;
+    }
+
+    function updateperson() {
+        if (checkinput() == false) {
+            return;
+        }
+
+        editingrow.cells[0].innerText = nameinput.value;
+        editingrow.cells[1].innerText = getgender();
+        editingrow.cells[2].innerText = ageinput.value;
+        editingrow.cells[3].innerText = city.value;
+
+        newUpdate.innerHTML = `<i>Updated ${nameinput.value} successfully!</i>`;
+        resetform();
+    }
+
+    function removeperson(link) {
+        var row = link.parentNode.parentNode;
+
+        if (row == editingrow) {
+            resetform();
+        }
+
+        row.remove();
+        newUpdate.innerHTML = "<i>Record removed successfully!</i>";
+
+        return false;
+    }
+
+    addbtn.onclick = addperson;
+    updatebtn.onclick = updateperson;
+    resetbtn.onclick = resetform;
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form Manipulation, Creating and Updating Table</title>
+<style>
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    color: #333;
+    margin: 30px 50px;
+  }
+
+  .wrapper {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+  }
+
+  h2 {
+    font-weight: normal;
+    font-size: 22px;
+    margin: 0 0 16px 0;
+    color: #000;
+  }
+
+  /* table on the left */
+  #personTable {
+    width: 520px;
+    border: 2px solid #000;
+    border-collapse: collapse;
+  }
+
+  #personTable th {
+    background: #ccc;
+    text-align: left;
+    font-weight: normal;
+    padding: 14px 6px;
+  }
+
+  #personTable td {
+    padding: 14px 6px;
+  }
+
+  #personTable tbody tr:nth-child(odd) {
+    background: #fff;
+  }
+
+  #personTable tbody tr:nth-child(even) {
+    background: #ebebeb;
+  }
+
+  #personTable a {
+    color: #333;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  #personTable a:hover {
+    text-decoration: underline;
+  }
+
+  /* form on the right */
+  #formBox {
+    width: 292px;
+    background: #f4f4f4;
+    border: 2px solid #ddd;
+    padding: 18px 10px 20px 10px;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 22px;
+  }
+
+  .row label.title {
+    width: 80px;
+    font-size: 13px;
+    padding-left: 10px;
+  }
+
+  .row input[type="text"],
+  .row input[type="number"] {
+    width: 156px;
+    border: 2px solid #000;
+    border-radius: 2px;
+    padding: 1px 4px;
+    font-size: 13px;
+    height: 16px;
+  }
+
+  .row select {
+    width: 164px;
+    border: 2px solid #000;
+    border-radius: 3px;
+    font-size: 13px;
+    height: 22px;
+    background: #fff;
+  }
+
+  .gender label {
+    margin-right: 22px;
+    font-size: 13px;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 16px;
+    padding-left: 2px;
+    margin-bottom: 0;
+  }
+
+  .buttons button {
+    border: 2px solid #000;
+    border-radius: 5px;
+    background: #e6e6e6;
+    font-size: 15px;
+    padding: 2px 16px;
+    cursor: pointer;
+  }
+
+  .buttons button:disabled {
+    color: #888;
+    border-color: #888;
+    cursor: not-allowed;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <div>
+    <h2>List of Persons</h2>
+    <table id="personTable">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Gender</th>
+          <th>Age</th>
+          <th>City</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div>
+    <h2>Add / Update Person Form</h2>
+    <div id="formBox">
+
+      <div class="row">
+        <label class="title" for="name">Name :</label>
+        <input type="text" id="name">
+      </div>
+
+      <div class="row gender">
+        <label class="title">Gender :</label>
+        <label><input type="radio" name="gender" value="Male" checked> Male</label>
+        <label><input type="radio" name="gender" value="Female"> Female</label>
+      </div>
+
+      <div class="row">
+        <label class="title" for="age">Age :</label>
+        <input type="number" id="age" min="1">
+      </div>
+
+      <div class="row">
+        <label class="title" for="city">City :</label>
+        <select id="city">
+          <option>Lahore</option>
+          <option>Islamabad</option>
+          <option>Karachi</option>
+          <option>Peshawar</option>
+          <option>Quetta</option>
+        </select>
+      </div>
+
+      <div class="buttons">
+        <button type="button" id="resetBtn">reset</button>
+        <button type="button" id="addBtn">add</button>
+        <button type="button" id="updateBtn" disabled>update</button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+  // row currently being edited (null when adding a new record)
+  var editingRow = null;
+
+  // put the form back to how it was on page load
+  function resetForm() {
+    $('#name').val('');
+    $('input[name="gender"][value="Male"]').prop('checked', true);
+    $('#age').val('');
+    $('#city').prop('selectedIndex', 0);
+
+    editingRow = null;
+    $('#addBtn').prop('disabled', false);
+    $('#updateBtn').prop('disabled', true);
+  }
+
+  // read the form values, return null if something is missing
+  function getFormData() {
+    var name = $.trim($('#name').val());
+    var age = $.trim($('#age').val());
+
+    if (name === '') {
+      alert('Please enter a name.');
+      return null;
+    }
+    if (age === '' || age <= 0) {
+      alert('Please enter a valid age.');
+      return null;
+    }
+
+    return {
+      name: name,
+      gender: $('input[name="gender"]:checked').val(),
+      age: age,
+      city: $('#city').val()
+    };
+  }
+
+  // Add button
+  $('#addBtn').click(function () {
+    var data = getFormData();
+    if (!data) return;
+
+    var row = '<tr>' +
+      '<td class="n">' + $('<div>').text(data.name).html() + '</td>' +
+      '<td class="g">' + data.gender + '</td>' +
+      '<td class="a">' + data.age + '</td>' +
+      '<td class="c">' + data.city + '</td>' +
+      '<td><a class="upd">Update</a> / <a class="rem">Remove</a></td>' +
+      '</tr>';
+
+    $('#personTable tbody').append(row);
+    resetForm();
+  });
+
+  // Update link inside a row
+  $('#personTable').on('click', '.upd', function () {
+    editingRow = $(this).closest('tr');
+
+    $('#name').val(editingRow.find('.n').text());
+    $('input[name="gender"][value="' + editingRow.find('.g').text() + '"]').prop('checked', true);
+    $('#age').val(editingRow.find('.a').text());
+    $('#city').val(editingRow.find('.c').text());
+
+    $('#addBtn').prop('disabled', true);
+    $('#updateBtn').prop('disabled', false);
+  });
+
+  // Remove link inside a row
+  $('#personTable').on('click', '.rem', function () {
+    var row = $(this).closest('tr');
+
+    // if this row was being edited, clear the form too
+    if (editingRow && row.is(editingRow)) {
+      resetForm();
+    }
+    row.remove();
+  });
+
+  // Update button
+  $('#updateBtn').click(function () {
+    var data = getFormData();
+    if (!data || !editingRow) return;
+
+    editingRow.find('.n').text(data.name);
+    editingRow.find('.g').text(data.gender);
+    editingRow.find('.a').text(data.age);
+    editingRow.find('.c').text(data.city);
+
+    resetForm();
+  });
+
+  // Reset button
+  $('#resetBtn').click(resetForm);
+</script>
+
+</body>
+</html>
